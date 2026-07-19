@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "FIFA World Cup Manager"
+version = "1.0.0"
+id = "artifacts/worldcup"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24152
+
+[services.development]
+run = "pnpm --filter @workspace/worldcup run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/worldcup", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/worldcup/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24152"
+BASE_PATH = "/"

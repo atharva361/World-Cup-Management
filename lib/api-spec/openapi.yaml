@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FIFA World Cup Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: stadiums
+    description: Stadium and venue management
+  - name: teams
+    description: Team management
+  - name: matches
+    description: Match scheduling and results
+  - name: gates
+    description: Gate management and crowd flow
+  - name: crowd-alerts
+    description: Crowd safety and incident alerts
+  - name: dashboard
+    description: Dashboard summaries and analytics
+
 paths:
   /healthz:
     get:
@@ -24,6 +37,690 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── STADIUMS ───────────────────────────────────────────────────────────────
+  /stadiums:
+    get:
+      operationId: listStadiums
+      tags: [stadiums]
+      summary: List all stadiums
+      responses:
+        "200":
+          description: List of stadiums
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Stadium"
+    post:
+      operationId: createStadium
+      tags: [stadiums]
+      summary: Create a stadium
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StadiumInput"
+      responses:
+        "201":
+          description: Created stadium
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stadium"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stadiums/{stadiumId}:
+    get:
+      operationId: getStadium
+      tags: [stadiums]
+      summary: Get a stadium by ID
+      parameters:
+        - name: stadiumId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stadium detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stadium"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateStadium
+      tags: [stadiums]
+      summary: Update a stadium
+      parameters:
+        - name: stadiumId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StadiumUpdate"
+      responses:
+        "200":
+          description: Updated stadium
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stadium"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteStadium
+      tags: [stadiums]
+      summary: Delete a stadium
+      parameters:
+        - name: stadiumId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stadiums/{stadiumId}/gates:
+    get:
+      operationId: getStadiumGates
+      tags: [stadiums]
+      summary: Get all gates for a stadium
+      parameters:
+        - name: stadiumId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Gates for the stadium
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Gate"
+        "404":
+          description: Stadium not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stadiums/{stadiumId}/alerts:
+    get:
+      operationId: getStadiumAlerts
+      tags: [stadiums]
+      summary: Get active alerts for a stadium
+      parameters:
+        - name: stadiumId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alerts for the stadium
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrowdAlert"
+        "404":
+          description: Stadium not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── TEAMS ──────────────────────────────────────────────────────────────────
+  /teams:
+    get:
+      operationId: listTeams
+      tags: [teams]
+      summary: List all teams
+      responses:
+        "200":
+          description: List of teams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Team"
+    post:
+      operationId: createTeam
+      tags: [teams]
+      summary: Create a team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamInput"
+      responses:
+        "201":
+          description: Created team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /teams/{teamId}:
+    get:
+      operationId: getTeam
+      tags: [teams]
+      summary: Get a team by ID
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Team detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateTeam
+      tags: [teams]
+      summary: Update a team
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamUpdate"
+      responses:
+        "200":
+          description: Updated team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteTeam
+      tags: [teams]
+      summary: Delete a team
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /teams/standings:
+    get:
+      operationId: getTeamStandings
+      tags: [teams]
+      summary: Get team standings grouped by group
+      responses:
+        "200":
+          description: Team standings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroupStanding"
+
+  # ─── MATCHES ────────────────────────────────────────────────────────────────
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List all matches
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [scheduled, live, completed, cancelled]
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+    post:
+      operationId: createMatch
+      tags: [matches]
+      summary: Create a match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchInput"
+      responses:
+        "201":
+          description: Created match
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /matches/live:
+    get:
+      operationId: getLiveMatches
+      tags: [matches]
+      summary: Get currently live matches
+      responses:
+        "200":
+          description: Live matches with scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/{matchId}:
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get a match by ID
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Match detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMatch
+      tags: [matches]
+      summary: Update a match (scores, status, etc.)
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchUpdate"
+      responses:
+        "200":
+          description: Updated match
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMatch
+      tags: [matches]
+      summary: Delete a match
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── GATES ──────────────────────────────────────────────────────────────────
+  /gates:
+    get:
+      operationId: listGates
+      tags: [gates]
+      summary: List all gates
+      responses:
+        "200":
+          description: List of gates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Gate"
+    post:
+      operationId: createGate
+      tags: [gates]
+      summary: Create a gate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GateInput"
+      responses:
+        "201":
+          description: Created gate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gate"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /gates/{gateId}:
+    get:
+      operationId: getGate
+      tags: [gates]
+      summary: Get a gate by ID
+      parameters:
+        - name: gateId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Gate detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gate"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateGate
+      tags: [gates]
+      summary: Update a gate (status, flow count, etc.)
+      parameters:
+        - name: gateId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GateUpdate"
+      responses:
+        "200":
+          description: Updated gate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gate"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteGate
+      tags: [gates]
+      summary: Delete a gate
+      parameters:
+        - name: gateId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── CROWD ALERTS ───────────────────────────────────────────────────────────
+  /crowd-alerts:
+    get:
+      operationId: listCrowdAlerts
+      tags: [crowd-alerts]
+      summary: List all crowd alerts
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, resolved]
+        - name: severity
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+      responses:
+        "200":
+          description: List of crowd alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrowdAlert"
+    post:
+      operationId: createCrowdAlert
+      tags: [crowd-alerts]
+      summary: Create a crowd alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrowdAlertInput"
+      responses:
+        "201":
+          description: Created alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrowdAlert"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /crowd-alerts/{alertId}:
+    get:
+      operationId: getCrowdAlert
+      tags: [crowd-alerts]
+      summary: Get a crowd alert by ID
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alert detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrowdAlert"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCrowdAlert
+      tags: [crowd-alerts]
+      summary: Update a crowd alert (resolve, etc.)
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrowdAlertUpdate"
+      responses:
+        "200":
+          description: Updated alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrowdAlert"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCrowdAlert
+      tags: [crowd-alerts]
+      summary: Delete a crowd alert
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── DASHBOARD ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall tournament dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +731,458 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    # ─── STADIUM ──────────────────────────────────────────────────────────────
+    Stadium:
+      type: object
+      required: [id, name, city, country, capacity, currentOccupancy, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        capacity:
+          type: integer
+        currentOccupancy:
+          type: integer
+        status:
+          type: string
+          enum: [active, inactive, under_maintenance]
+        imageUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    StadiumInput:
+      type: object
+      required: [name, city, country, capacity]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        city:
+          type: string
+          minLength: 1
+        country:
+          type: string
+          minLength: 1
+        capacity:
+          type: integer
+          minimum: 1
+        currentOccupancy:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [active, inactive, under_maintenance]
+        imageUrl:
+          type: string
+
+    StadiumUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        city:
+          type: string
+        country:
+          type: string
+        capacity:
+          type: integer
+          minimum: 1
+        currentOccupancy:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [active, inactive, under_maintenance]
+        imageUrl:
+          type: ["string", "null"]
+
+    # ─── TEAM ─────────────────────────────────────────────────────────────────
+    Team:
+      type: object
+      required: [id, name, country, countryCode, groupName, wins, draws, losses, goalsFor, goalsAgainst, points, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        country:
+          type: string
+        countryCode:
+          type: string
+        groupName:
+          type: string
+        wins:
+          type: integer
+        draws:
+          type: integer
+        losses:
+          type: integer
+        goalsFor:
+          type: integer
+        goalsAgainst:
+          type: integer
+        points:
+          type: integer
+        flagUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TeamInput:
+      type: object
+      required: [name, country, countryCode, groupName]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        country:
+          type: string
+          minLength: 1
+        countryCode:
+          type: string
+          minLength: 2
+          maxLength: 3
+        groupName:
+          type: string
+          minLength: 1
+        wins:
+          type: integer
+          minimum: 0
+        draws:
+          type: integer
+          minimum: 0
+        losses:
+          type: integer
+          minimum: 0
+        goalsFor:
+          type: integer
+          minimum: 0
+        goalsAgainst:
+          type: integer
+          minimum: 0
+        points:
+          type: integer
+          minimum: 0
+        flagUrl:
+          type: string
+
+    TeamUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        country:
+          type: string
+        countryCode:
+          type: string
+        groupName:
+          type: string
+        wins:
+          type: integer
+          minimum: 0
+        draws:
+          type: integer
+          minimum: 0
+        losses:
+          type: integer
+          minimum: 0
+        goalsFor:
+          type: integer
+          minimum: 0
+        goalsAgainst:
+          type: integer
+          minimum: 0
+        points:
+          type: integer
+          minimum: 0
+        flagUrl:
+          type: ["string", "null"]
+
+    GroupStanding:
+      type: object
+      required: [groupName, teams]
+      properties:
+        groupName:
+          type: string
+        teams:
+          type: array
+          items:
+            $ref: "#/components/schemas/Team"
+
+    # ─── MATCH ────────────────────────────────────────────────────────────────
+    Match:
+      type: object
+      required: [id, homeTeamId, awayTeamId, stadiumId, scheduledAt, status, stage, createdAt]
+      properties:
+        id:
+          type: integer
+        homeTeamId:
+          type: integer
+        awayTeamId:
+          type: integer
+        stadiumId:
+          type: integer
+        homeTeamName:
+          type: ["string", "null"]
+        awayTeamName:
+          type: ["string", "null"]
+        homeTeamCountryCode:
+          type: ["string", "null"]
+        awayTeamCountryCode:
+          type: ["string", "null"]
+        stadiumName:
+          type: ["string", "null"]
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, live, completed, cancelled]
+        homeScore:
+          type: ["integer", "null"]
+        awayScore:
+          type: ["integer", "null"]
+        stage:
+          type: string
+          enum: [group, round_of_16, quarterfinal, semifinal, final]
+        groupName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    MatchInput:
+      type: object
+      required: [homeTeamId, awayTeamId, stadiumId, scheduledAt, stage]
+      properties:
+        homeTeamId:
+          type: integer
+        awayTeamId:
+          type: integer
+        stadiumId:
+          type: integer
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, live, completed, cancelled]
+        homeScore:
+          type: integer
+          minimum: 0
+        awayScore:
+          type: integer
+          minimum: 0
+        stage:
+          type: string
+          enum: [group, round_of_16, quarterfinal, semifinal, final]
+        groupName:
+          type: string
+
+    MatchUpdate:
+      type: object
+      properties:
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, live, completed, cancelled]
+        homeScore:
+          type: ["integer", "null"]
+        awayScore:
+          type: ["integer", "null"]
+        stage:
+          type: string
+          enum: [group, round_of_16, quarterfinal, semifinal, final]
+        groupName:
+          type: ["string", "null"]
+        stadiumId:
+          type: integer
+
+    # ─── GATE ─────────────────────────────────────────────────────────────────
+    Gate:
+      type: object
+      required: [id, stadiumId, gateLabel, type, status, capacity, currentFlow, createdAt]
+      properties:
+        id:
+          type: integer
+        stadiumId:
+          type: integer
+        gateLabel:
+          type: string
+        type:
+          type: string
+          enum: [entry, exit, both]
+        status:
+          type: string
+          enum: [open, closed, restricted]
+        capacity:
+          type: integer
+        currentFlow:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    GateInput:
+      type: object
+      required: [stadiumId, gateLabel, type, capacity]
+      properties:
+        stadiumId:
+          type: integer
+        gateLabel:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [entry, exit, both]
+        status:
+          type: string
+          enum: [open, closed, restricted]
+        capacity:
+          type: integer
+          minimum: 1
+        currentFlow:
+          type: integer
+          minimum: 0
+
+    GateUpdate:
+      type: object
+      properties:
+        gateLabel:
+          type: string
+        type:
+          type: string
+          enum: [entry, exit, both]
+        status:
+          type: string
+          enum: [open, closed, restricted]
+        capacity:
+          type: integer
+          minimum: 1
+        currentFlow:
+          type: integer
+          minimum: 0
+
+    # ─── CROWD ALERT ──────────────────────────────────────────────────────────
+    CrowdAlert:
+      type: object
+      required: [id, stadiumId, type, severity, message, status, createdAt]
+      properties:
+        id:
+          type: integer
+        stadiumId:
+          type: integer
+        stadiumName:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [overcrowding, security, emergency, weather, medical]
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        message:
+          type: string
+        status:
+          type: string
+          enum: [active, resolved]
+        resolvedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CrowdAlertInput:
+      type: object
+      required: [stadiumId, type, severity, message]
+      properties:
+        stadiumId:
+          type: integer
+        type:
+          type: string
+          enum: [overcrowding, security, emergency, weather, medical]
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        message:
+          type: string
+          minLength: 1
+
+    CrowdAlertUpdate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [overcrowding, security, emergency, weather, medical]
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        message:
+          type: string
+        status:
+          type: string
+          enum: [active, resolved]
+
+    # ─── DASHBOARD ────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalTeams, totalMatches, matchesLive, matchesCompleted, matchesScheduled, totalStadiums, activeAlerts, criticalAlerts, totalCapacity, currentOccupancy, openGates, closedGates]
+      properties:
+        totalTeams:
+          type: integer
+        totalMatches:
+          type: integer
+        matchesLive:
+          type: integer
+        matchesCompleted:
+          type: integer
+        matchesScheduled:
+          type: integer
+        totalStadiums:
+          type: integer
+        activeAlerts:
+          type: integer
+        criticalAlerts:
+          type: integer
+        totalCapacity:
+          type: integer
+        currentOccupancy:
+          type: integer
+        openGates:
+          type: integer
+        closedGates:
+          type: integer
